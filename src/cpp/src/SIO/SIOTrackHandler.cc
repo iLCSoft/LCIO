@@ -54,19 +54,9 @@ namespace SIO {
       SIO_DATA( device ,  &(trk->_nholes) , 1  ) ;
     }
     SIO_DATA( device ,  &( trk->_radiusOfInnermostHit ) , 1  ) ;
-    int nHitNumbers ;
-    SIO_DATA( device, &nHitNumbers , 1  ) ;
-    trk->subdetectorHitNumbers().resize( nHitNumbers ) ;
-    for( int i=0 ; i<nHitNumbers ; i++ ) {
-      SIO_DATA( device , &(trk->_subdetectorHitNumbers[i] ), 1 ) ;
-    }
+    SIO_SDATA( device, trk->subdetectorHitNumbers() ) ;
     if (vers > SIO_VERSION_ENCODE(2, 21)) {
-      int nHoleNumbers ;
-      SIO_DATA( device, &nHoleNumbers , 1  ) ;
-      trk->subdetectorHoleNumbers().resize( nHoleNumbers ) ;
-      for( int i=0 ; i<nHoleNumbers ; i++ ) {
-        SIO_DATA( device , &(trk->_subdetectorHoleNumbers[i] ), 1 ) ;
-      }
+      SIO_SDATA( device, trk->subdetectorHoleNumbers() ) ;
     }
     int nTracks ;
     SIO_DATA( device, &nTracks , 1  ) ;
@@ -101,10 +91,8 @@ namespace SIO {
       SIO_SDATA( device, trk->getTrackStates()[i]->getOmega()  ) ;
       SIO_SDATA( device, trk->getTrackStates()[i]->getZ0()  ) ;
       SIO_SDATA( device, trk->getTrackStates()[i]->getTanLambda()  ) ;
-      auto cov = trk->getTrackStates()[i]->getCovMatrix() ;
-      for(unsigned int j=0; j<cov.size() ; j++ ) {
-        SIO_SDATA( device, cov[j]  ) ;
-      }
+      auto& cov = trk->getTrackStates()[i]->getCovMatrix() ;
+      SIO_DATA( device, cov.data(), cov.size() ) ;
       SIO_DATA( device,  trk->getTrackStates()[i]->getReferencePoint() , 3 ) ;
     }
     SIO_SDATA( device, trk->getChi2()  ) ;
@@ -113,18 +101,8 @@ namespace SIO {
     SIO_SDATA( device, trk->getdEdxError()  ) ;
     SIO_SDATA( device, trk->getNholes()  ) ;
     SIO_SDATA( device , trk->getRadiusOfInnermostHit()  ) ;
-    auto hitNums = trk->getSubdetectorHitNumbers() ;
-    int nHitNumbers = hitNums.size() ;
-    SIO_DATA( device, &nHitNumbers , 1  ) ;
-    for( int i=0 ; i<nHitNumbers ; i++ ) {
-      SIO_SDATA( device , hitNums[i]  ) ;
-    }
-    auto holeNums = trk->getSubdetectorHoleNumbers() ;
-    int nHoleNumbers = holeNums.size() ;
-    SIO_DATA( device, &nHoleNumbers , 1  ) ;
-    for( int i=0 ; i<nHoleNumbers ; i++ ) {
-      SIO_SDATA( device , holeNums[i]  ) ;
-    }
+    SIO_SDATA( device, trk->getSubdetectorHitNumbers() ) ;
+    SIO_SDATA( device, trk->getSubdetectorHoleNumbers() ) ;
     auto tracks = trk->getTracks() ;
     int nTracks = tracks.size() ;
     SIO_DATA( device, &nTracks , 1  ) ;

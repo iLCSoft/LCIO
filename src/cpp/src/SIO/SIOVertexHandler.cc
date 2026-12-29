@@ -62,13 +62,7 @@ namespace SIO {
     float cov[VTXCOVMATRIX] ;
     SIO_DATA( device ,  &cov[0]  ,  VTXCOVMATRIX ) ;
     vtx->setCovMatrix( cov ) ;
-    int nPara  ;
-    SIO_DATA( device ,  &nPara  , 1 ) ;
-    float aParameter ;
-    for( int i=0 ; i<nPara ; i++ ) {
-      SIO_DATA( device ,  &aParameter  , 1 ) ;
-      vtx->addParameter( aParameter ) ;
-    }
+    SIO_SDATA( device, vtx->_par ) ;
     //read pointer to associated reconstructed particle
     SIO_PNTR( device ,   &(vtx->_aParticle) ) ;
     // read the pointer tag
@@ -84,15 +78,9 @@ namespace SIO {
     SIO_SDATA( device, vtx->getChi2()  ) ;
     SIO_SDATA( device, vtx->getProbability()  ) ;
     SIO_DATA( device,  vtx->getPosition() , 3 ) ;
-    auto cov = vtx->getCovMatrix() ;
-    for( unsigned int i=0 ; i<cov.size() ; i++ ) {
-      SIO_SDATA( device, cov[i]  ) ;
-    }
-    int nPara = vtx->getParameters().size() ;
-    SIO_DATA( device ,  &nPara  , 1 ) ;
-    for( int i=0 ; i<nPara ; i++ ) {
-      SIO_SDATA( device, vtx->getParameters()[i]  ) ;
-    }
+    auto& cov = vtx->getCovMatrix() ;
+    SIO_DATA( device, cov.data(), cov.size() ) ;
+    SIO_SDATA( device, vtx->getParameters() ) ;
     //write pointer to associated reconstructed particle
     auto recP = vtx->getAssociatedParticle() ;
     SIO_PNTR( device , &recP  ) ;

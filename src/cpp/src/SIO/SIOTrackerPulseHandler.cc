@@ -52,10 +52,8 @@ namespace SIO {
     SIO_SDATA( device, hit->getTime()  ) ;
     SIO_SDATA( device, hit->getCharge()  ) ;
     if( lcFlag.bitSet( EVENT::LCIO::TRAWBIT_CM ) ) {
-      auto cov = hit->getCovMatrix() ;
-      for(unsigned int i=0; i<cov.size(); i++){
-        SIO_SDATA( device, cov[i]  ) ;
-      }
+      auto& cov = hit->getCovMatrix() ;
+      SIO_DATA( device, cov.data(), cov.size() ) ;
     }
     SIO_SDATA( device, hit->getQuality()  ) ;
     auto corr = hit->getTrackerData() ;

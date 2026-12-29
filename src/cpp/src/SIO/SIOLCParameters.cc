@@ -12,12 +12,8 @@ namespace SIO {
     for(int i=0; i< nIntParameters ; i++ ) {
       std::string key;
       SIO_SDATA( device,  key ) ; 
-      int nInt  ;
-      SIO_DATA( device , &nInt , 1 ) ;
-      EVENT::IntVec intVec(nInt) ;
-      for(int j=0; j< nInt ; j++ ) {
-	       SIO_DATA( device , &intVec[j]  , 1 ) ;
-      }
+      EVENT::IntVec intVec ;
+      SIO_SDATA( device, intVec ) ;
       params.setValues( key , intVec ) ;
     }
     int nFloatParameters ;
@@ -25,12 +21,8 @@ namespace SIO {
     for(int i=0; i< nFloatParameters ; i++ ) {
       std::string key;
       SIO_SDATA( device,  key ) ; 
-      int nFloat  ;
-      SIO_DATA( device , &nFloat , 1 ) ;
-      EVENT::FloatVec floatVec(nFloat) ;
-      for(int j=0; j< nFloat ; j++ ) {
-	      SIO_DATA( device , &floatVec[j]  , 1 ) ;
-      }
+      EVENT::FloatVec floatVec ;
+      SIO_SDATA( device, floatVec ) ;
       params.setValues( key , floatVec ) ;
     }
     if( vers > SIO_VERSION_ENCODE( 2, 16 )   ) {
@@ -40,12 +32,8 @@ namespace SIO {
       for(int i=0; i< nDoubleParameters ; i++ ) {
 	std::string key;
 	SIO_SDATA( device,  key ) ;
-	int nDouble  ;
-	SIO_DATA( device , &nDouble , 1 ) ;
-	EVENT::DoubleVec doubleVec(nDouble) ;
-	for(int j=0; j< nDouble ; j++ ) {
-	  SIO_DATA( device , &doubleVec[j]  , 1 ) ;
-	}
+	EVENT::DoubleVec doubleVec ;
+	SIO_SDATA( device, doubleVec ) ;
 	params.setValues( key , doubleVec ) ;
       }
     }
@@ -54,14 +42,8 @@ namespace SIO {
     for(int i=0; i< nStringParameters ; i++ ) {
       std::string key;
       SIO_SDATA( device,  key ) ; 
-      int nString  ;
-      SIO_DATA( device , &nString , 1 ) ;
-      EVENT::StringVec stringVec(nString) ;
-      for(int j=0; j< nString ; j++ ){
-        std::string val;
-        SIO_SDATA( device,  val ) ; 
-      	stringVec[j] = val ;
-      }
+      EVENT::StringVec stringVec ;
+      SIO_SDATA( device, stringVec ) ;
       params.setValues( key , stringVec ) ;
     }
   }
@@ -73,12 +55,8 @@ namespace SIO {
     for(int i=0; i< nIntParameters ; i++ ) {
       EVENT::IntVec intVec ;
       params.getIntVals(  intKeys[i], intVec ) ;
-      int nInt  = intVec.size()  ;
-	    SIO_SDATA( device, intKeys[i]  ) ;
-	    SIO_DATA( device , &nInt , 1 ) ;
-	      for(int j=0; j< nInt ; j++ ) {
-	        SIO_SDATA( device, intVec[j]  ) ;
-        }
+      SIO_SDATA( device, intKeys[i] ) ;
+      SIO_SDATA( device, intVec ) ;
     }
     EVENT::StringVec floatKeys ;
     int nFloatParameters = params.getFloatKeys( floatKeys ).size() ;
@@ -86,12 +64,8 @@ namespace SIO {
     for(int i=0; i< nFloatParameters ; i++ ) {
       EVENT::FloatVec floatVec ;
       params.getFloatVals(  floatKeys[i], floatVec ) ;
-      int nFloat  = floatVec.size()  ;     // = params.getNFloat( floatKeys[i] ) ;
-    	SIO_SDATA( device, floatKeys[i]  ) ;
-    	SIO_DATA( device , &nFloat , 1 ) ;
-    	for(int j=0; j< nFloat ; j++ ){
-    	  SIO_SDATA( device, floatVec[j]  ) ;
-    	}
+      SIO_SDATA( device, floatKeys[i] ) ;
+      SIO_SDATA( device, floatVec ) ;
     }
     EVENT::StringVec doubleKeys ;
     int nDoubleParameters = params.getDoubleKeys( doubleKeys ).size() ;
@@ -99,12 +73,8 @@ namespace SIO {
     for(int i=0; i< nDoubleParameters ; i++ ) {
       EVENT::DoubleVec doubleVec ;
       params.getDoubleVals(  doubleKeys[i], doubleVec ) ;
-      int nDouble  = doubleVec.size()  ;     // = params.getNDouble( doubleKeys[i] ) ;
       SIO_SDATA( device, doubleKeys[i]  ) ;
-      SIO_DATA( device , &nDouble , 1 ) ;
-      for(int j=0; j< nDouble ; j++ ){
-	SIO_SDATA( device, doubleVec[j]  ) ;
-      }
+      SIO_SDATA( device, doubleVec ) ;
     }
     EVENT::StringVec stringKeys ;
     int nStringParameters = params.getStringKeys( stringKeys ).size() ;
@@ -112,12 +82,8 @@ namespace SIO {
     for(int i=0; i< nStringParameters ; i++ ){
       EVENT::StringVec stringVec ;
       params.getStringVals(  stringKeys[i], stringVec ) ;
-      int nString  = stringVec.size()  ;
-    	SIO_SDATA( device, stringKeys[i]  ) ;
-    	SIO_DATA( device , &nString , 1 ) ;
-    	for(int j=0; j< nString ; j++ ){
-    	  SIO_SDATA( device, stringVec[j]  ) ;
-    	}
+      SIO_SDATA( device, stringKeys[i] ) ;
+      SIO_SDATA( device, stringVec ) ;
     }
   }
   

@@ -38,18 +38,8 @@ namespace SIO {
     float errdir[ NERRDIR ] ;
     SIO_DATA( device , &errdir[0]  , NERRDIR ) ;
     cluster->setDirectionError( errdir ) ;
-    int nShape ;
     if( vers > SIO_VERSION_ENCODE(1,2) ) {
-      SIO_DATA( device , &nShape  , 1 ) ;
-    } 
-    else {
-      nShape = NSHAPE_OLD ;
-    }
-    cluster->_shape.resize( nShape )   ;
-    if( nShape > 0 ) {
-      SIO_DATA( device , &(cluster->_shape[0])  ,nShape ) ;
-    }
-    if( vers > SIO_VERSION_ENCODE(1,2) ) {      
+      SIO_SDATA( device, cluster->_shape ) ;
       // read PIDs
       int nPid ;
       SIO_DATA( device ,  &nPid  , 1 ) ;
@@ -60,17 +50,13 @@ namespace SIO {
         SIO_DATA( device ,  &(pid->_type) , 1  ) ;
         SIO_DATA( device ,  &(pid->_pdg) , 1  ) ;
         SIO_DATA( device ,  &(pid->_algorithmType) , 1  ) ;
-        int nPara  ;
-        SIO_DATA( device ,  &nPara  , 1 ) ;
-        float aParameter ;
-        for(int j=0;j<nPara;j++) {
-          SIO_DATA( device ,  &aParameter  , 1 ) ;
-          pid->addParameter( aParameter ) ;
-        }
+        SIO_SDATA( device, pid->parameters() ) ;
         cluster->addParticleID( pid) ;
       }
     }
     else {
+      cluster->_shape.resize( NSHAPE_OLD ) ;
+      SIO_DATA( device, cluster->_shape.data(), NSHAPE_OLD ) ;
       float pType[3] ;
       SIO_DATA( device , pType  , 3 ) ;    
     }
@@ -92,12 +78,7 @@ namespace SIO {
         SIO_DATA( device , &(cluster->_weights[i] ) , 1 ) ;
       }
     }
-    int nEnergies ;
-    SIO_DATA( device, &nEnergies , 1  ) ;
-    cluster->_subdetectorEnergies.resize( nEnergies ) ;
-    for(int i=0;i<nEnergies;i++){
-      SIO_DATA( device, &(cluster->_subdetectorEnergies[i] )  , 1  ) ;
-    }
+    SIO_SDATA( device, cluster->_subdetectorEnergies ) ;
     // read the pointer tag 
     SIO_PTAG( device , dynamic_cast<const EVENT::Cluster*>(cluster) ) ;
   }
@@ -114,21 +95,12 @@ namespace SIO {
     SIO_SDATA( device, cluster->getEnergyError()  ) ;
     SIO_DATA( device,  cluster->getPosition() , 3 ) ;
     auto& errpos = cluster->getPositionError() ;
-    for(unsigned int i=0;i<errpos.size();i++) {
-      SIO_SDATA( device, errpos[i]  ) ;
-    }
+    SIO_DATA( device, errpos.data(), errpos.size() ) ;
     SIO_SDATA( device, cluster->getITheta()  ) ;
     SIO_SDATA( device, cluster->getIPhi()  ) ;
     auto& errdir = cluster->getDirectionError() ;
-    for(unsigned int i=0;i<errdir.size();i++){
-      SIO_SDATA( device, errdir[i]  ) ;
-    }
-    auto& shape = cluster->getShape() ;
-    int nshape = shape.size() ;
-    SIO_SDATA( device, nshape ) ;
-    for(unsigned int i=0;i<shape.size();i++){
-      SIO_SDATA( device, shape[i]  ) ;
-    }
+    SIO_DATA( device, errdir.data(), errdir.size() ) ;
+    SIO_SDATA( device, cluster->getShape() ) ;
     // write Pids
     int nPid  = cluster->getParticleIDs().size() ;
     SIO_SDATA( device ,  nPid ) ;
@@ -138,11 +110,7 @@ namespace SIO {
       SIO_SDATA( device, pid->getType()  ) ;
       SIO_SDATA( device, pid->getPDG()  ) ;
       SIO_SDATA( device, pid->getAlgorithmType()  ) ;
-      int nPara = pid->getParameters().size() ;
-      SIO_DATA( device ,  &nPara  , 1 ) ;
-      for(int j=0;j<nPara;j++){
-        SIO_SDATA( device, pid->getParameters()[j]  ) ;
-      }
+      SIO_SDATA( device, pid->getParameters() ) ;
     }
     auto& clusters = cluster->getClusters() ;
     int nClusters =  clusters.size() ;
@@ -160,12 +128,7 @@ namespace SIO {
         SIO_SDATA( device , weights[i] ) ;
       }
     }
-    auto& subdetectorEnergies = cluster->getSubdetectorEnergies() ;
-    int nEnergies = subdetectorEnergies.size() ;
-    SIO_SDATA( device, nEnergies  ) ;
-    for(int i=0;i<nEnergies;i++) {
-      SIO_SDATA( device, subdetectorEnergies[i] ) ;
-    }
+    SIO_SDATA( device, cluster->getSubdetectorEnergies() ) ;
     // write a ptag in order to be able to point to clusters
     SIO_PTAG( device , cluster ) ;
   }
