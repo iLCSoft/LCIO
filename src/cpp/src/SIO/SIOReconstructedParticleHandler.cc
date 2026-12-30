@@ -57,13 +57,7 @@ namespace SIO {
         SIO_DATA( device ,  &(pid->_type) , 1  ) ;
         SIO_DATA( device ,  &(pid->_pdg) , 1  ) ;
         SIO_DATA( device ,  &(pid->_algorithmType) , 1  ) ;
-        int nPara  ;
-        SIO_DATA( device ,  &nPara  , 1 ) ;
-        float aParameter ;
-        for(int j=0;j<nPara;j++) {
-          SIO_DATA( device ,  &aParameter  , 1 ) ;
-          pid->addParameter( aParameter ) ;
-        }
+        SIO_SDATA( device, pid->parameters() ) ;
         SIO_PTAG( device , pid  ) ;
         recP->addParticleID( pid) ;
       }
@@ -116,13 +110,7 @@ namespace SIO {
         SIO_DATA( device ,  &(pid->_likelihood) , 1  ) ;
         SIO_DATA( device ,  &(pid->_type) , 1  ) ;
         SIO_DATA( device ,  &(pid->_algorithmType) , 1  ) ;
-        int nPara  ;
-        SIO_DATA( device ,  &nPara  , 1 ) ;
-        float aParameter ;
-        for(int j=0;j<nPara;j++){
-          SIO_DATA( device ,  &aParameter  , 1 ) ;
-          pid->addParameter( aParameter ) ;
-        }
+        SIO_SDATA( device, pid->parameters() ) ;
         recP->addParticleID( pid) ;
       }
       recP->_pidUsed = 0 ;
@@ -176,10 +164,8 @@ namespace SIO {
     SIO_SDATA( device, (float) recP->getMomentum()[1] ) ;
     SIO_SDATA( device, (float) recP->getMomentum()[2] ) ;
     SIO_SDATA( device, (float) recP->getEnergy()  ) ;
-    auto cov = recP->getCovMatrix() ;
-    for( unsigned int i=0 ; i<cov.size() ; i++ ) {
-      SIO_SDATA( device, cov[i]  ) ;
-    }
+    auto& cov = recP->getCovMatrix() ;
+    SIO_DATA( device, cov.data(), cov.size() ) ;
     SIO_SDATA( device, (float) recP->getMass()  ) ;
     SIO_SDATA( device, recP->getCharge()  ) ;
     SIO_DATA( device,  recP->getReferencePoint() , 3 ) ;
@@ -193,11 +179,7 @@ namespace SIO {
       SIO_SDATA( device, pid->getType()  ) ;
       SIO_SDATA( device, pid->getPDG()  ) ;
       SIO_SDATA( device, pid->getAlgorithmType()  ) ;
-      int nPara = pid->getParameters().size() ;
-      SIO_DATA( device ,  &nPara  , 1 ) ;
-      for(int j=0;j<nPara;j++){
-	      SIO_SDATA( device, pid->getParameters()[j]  ) ;
-      }
+      SIO_SDATA( device, pid->getParameters() ) ;
       SIO_PTAG( device ,  pid  ) ;
     }
     auto pidUsed = recP->getParticleIDUsed() ;

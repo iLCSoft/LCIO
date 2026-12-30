@@ -68,10 +68,8 @@ namespace SIO {
     }
     SIO_SDATA( device ,  hit->getType() ) ;
     SIO_DATA( device,  hit->getPosition() , 3 ) ;
-    auto cov = hit->getCovMatrix() ;
-    for( unsigned int i=0 ; i<cov.size() ; i++ ) {
-      SIO_SDATA( device, cov[i]  ) ;
-    }
+    auto& cov = hit->getCovMatrix() ;
+    SIO_DATA( device, cov.data(), cov.size() ) ;
     SIO_SDATA( device, hit->getEDep()  ) ;
     SIO_SDATA( device, hit->getEDepError()  ) ;
     SIO_SDATA( device, hit->getTime()  ) ;

@@ -40,8 +40,8 @@ if(NOT Catch2_FOUND)
 endif()
 
 
-add_executable(unittests_lcio check_collections.cpp)
-target_link_libraries(unittests_lcio PRIVATE Catch2::Catch2WithMain LCIO::lcio)
+add_executable(unittests_lcio check_collections.cpp sio_vectors.cpp)
+target_link_libraries(unittests_lcio PRIVATE Catch2::Catch2WithMain LCIO::lcio SIO::sio)
 include(Catch)
 
 # DL_PATHS is only understood by cmake >= 3.22 (and Catch2 itself errors out

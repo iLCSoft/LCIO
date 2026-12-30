@@ -40,12 +40,10 @@ namespace SIO {
     SIO_SDATA( device,  descTmp ) ;
     rhdr->setDescription( descTmp  )  ;
     // active sub detector names
-    int nSDN ;
-    SIO_SDATA( device, nSDN ) ;
-    for( int i=0; i<nSDN ; i++ ) {
-      std::string sdnTmp ;
-      SIO_SDATA( device,  sdnTmp ) ;
-      rhdr->addActiveSubdetector( sdnTmp ) ;
+    EVENT::StringVec names ;
+    SIO_SDATA( device, names ) ;
+    for( const auto& name : names ) {
+      rhdr->addActiveSubdetector( name ) ;
     }
     // parameters
     if( vers > SIO_VERSION_ENCODE( 1, 1 ) ) {
@@ -56,15 +54,10 @@ namespace SIO {
   //----------------------------------------------------------------------------
 
   void SIORunHeaderHandler::write( sio::write_device &device ) {
-    const std::vector<std::string>* strVec = _runHeader->getActiveSubdetectors() ;
-    int nSDN = strVec->size() ;
     SIO_SDATA( device, _runHeader->getRunNumber() ) ;
   	SIO_SDATA( device, _runHeader->getDetectorName() ) ;
   	SIO_SDATA( device, _runHeader->getDescription() ) ;
-    SIO_SDATA( device, nSDN ) ;
-    for( auto detstr : *strVec ) {
-      SIO_SDATA( device, detstr ) ;
-    }
+    SIO_SDATA( device, *_runHeader->getActiveSubdetectors() ) ;
     SIOLCParameters::write( device , _runHeader->getParameters() ) ;
   }
 
